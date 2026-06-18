@@ -1,0 +1,19 @@
+.specify/memory/constitution.md
+  s_4145d34e8990cc::t_d50a139cd0bf72 1-30,32,34,36-40,42,44-49,51,53-57,59,61-65,67,69-73,75,77-104
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.8",
+  "base_commit_sha": "d2578a4c4bd8df3a3ec0fdf1f5c33022b3914012",
+  "prompts": {},
+  "sessions": {
+    "s_4145d34e8990cc": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "89ed9e81-2e90-4b15-af27-f920eefd609d",
+        "model": "aigc/deepseek-v4-flash"
+      },
+      "human_author": "renjianyong <renjianyong@maetimes.com>"
+    }
+  }
+}
