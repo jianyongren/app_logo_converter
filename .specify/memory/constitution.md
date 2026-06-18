@@ -1,50 +1,104 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+<!--
+================================================================================
+  Sync Impact Report
+  ================================================================================
+  Version Change: (无旧版本) → 1.0.0
+  Bump Rationale: 初始 Constitution 建立，替换模板占位符为实际项目内容。
+  
+  Modified Principles: 无（首次建立，所有原则均为新增）
+  Added Sections:
+    - 核心原则 1：Python 优先
+    - 核心原则 2：CLI 接口优先
+    - 核心原则 3：简洁至上（YAGNI）
+    - 核心原则 4：测试覆盖
+    - 核心原则 5：文档同步
+    - 第 2 节：技术约束
+    - 第 3 节：开发流程
+    - 治理（Governance）
+  
+  Removed Sections: 无
+  Deferred Placeholders: 无
+  
+  Templates Consistency Check:
+    - plan-template.md (override)       → ✅ 已验证，Constitution Check 门禁与本 Constitution 一致
+    - spec-template.md (override)       → ✅ 已验证，无冲突
+    - tasks-template.md (override)      → ✅ 已验证，测试覆盖要求与本 Constitution 一致
+  
+  Follow-up TODOs: 无
+================================================================================
+-->
+# Logo Converter Constitution
 
-## Core Principles
+## Core Principles（核心原则）
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### 原则一：Python 优先
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+所有功能**必须**使用 Python 3.9+ 实现。
+- 代码**必须**遵循 PEP 8 编码规范。
+- **必须**优先使用 Python 标准库，仅在标准库无法满足需求时引入外部依赖。
+- 新引入的外部依赖**必须**经过评审并记录理由。
+- 代码**必须**通过类型注解（type hints）增强可读性和可维护性。
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### 原则二：CLI 接口优先
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+所有功能**必须**通过命令行界面暴露。
+- **必须**使用 `argparse` 或 `click` 等标准 CLI 框架解析参数。
+- **必须**遵循标准文本输入/输出协议：输入来自 stdin 或文件参数，输出到 stdout，错误信息到 stderr。
+- **必须**同时支持 JSON 格式化输出（`--format json`）和人类可读输出（默认）。
+- **必须**提供 `--help` 和 `--version` 选项。
+- 退出码**必须**遵循惯例：0 表示成功，非 0 表示错误。
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### 原则三：简洁至上（YAGNI）
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+**必须**从最简单可行的方案开始。
+- **不应**添加当前不需要的功能（YAGNI）。
+- 每个模块/函数**必须**有单一明确职责。
+- 代码复杂度**必须**有论证——在实施计划中记录任何"超出直觉"的设计决策。
+- 避免过度抽象——仅在代码重复出现三次以上时才考虑抽象。
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+### 原则四：测试覆盖
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+核心转换逻辑**必须**有自动化测试覆盖。
+- 支持的每种图片格式转换路径**必须**至少有一个测试用例。
+- CLI 参数解析**必须**通过测试验证。
+- 测试**必须**使用 `pytest` 编写。
+- 边界条件和错误处理路径**必须**包含测试。
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+### 原则五：文档同步
 
-## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
+代码与文档**必须**同步更新。
+- 每个公共函数/方法**必须**包含文档字符串（docstring）。
+- 文档字符串**必须**说明参数、返回值和可能引发的异常。
+- README**必须**包含安装说明、使用示例和常见问题。
+- 所有 speckit 制品**必须**使用简体中文编写。
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+## 技术约束
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+- **Python 版本**：3.9+（目标 Python 3.11+）
+- **支持图片格式**：PNG、SVG、JPG/JPEG、ICO、WebP（如依赖支持）
+- **输入来源**：本地文件路径（v1），后续可扩展为 URL 或 stdin
+- **输出目标**：本地文件系统，支持指定输出目录和文件名
+- **跨平台支持**：必须支持 macOS、Linux、Windows
+- **许可**：MIT License
+
+## 开发流程
+
+- **分支策略**：功能分支工作流——从 `main` 创建特性分支，完成后合并回 `main`。
+- **提交规范**：提交信息**必须**遵循 Conventional Commits 规范。
+  - 格式：`<type>(<scope>): <subject>`
+  - 类型：`feat`、`fix`、`refactor`、`docs`、`test`、`chore`、`style`
+- **PR 要求**：每个 PR 须包含变更摘要和测试结果说明。
+- **所有 speckit 制品**：规格说明（spec）、实施计划（plan）、任务清单（tasks）等**必须**使用简体中文书写。
+
+## Governance（治理）
+
+- 本 Constitution**优先于**所有其他实践和文档。
+- 修订**必须**经过文档记录、团队审批以及迁移计划。
+- 版本号**必须**遵循语义化版本规范：
+  - **MAJOR**：向后不兼容的治理/原则删除或重新定义。
+  - **MINOR**：新增原则/章节或实质性扩展。
+  - **PATCH**：澄清、措辞优化、非语义性精炼。
+- 所有 PR 和评审**必须**验证与 Constitution 的合规性。
+- 复杂度**必须**在实施计划中记录并论证。
+
+**版本**：1.0.0 | **批准日期**：2026-06-18 | **最后修订**：2026-06-18
