@@ -1,4 +1,5 @@
 <!-- SPECKIT START -->
-For additional context about technologies to be used, project structure,
-shell commands, and other important information, read the current plan
+This project implements a cross-platform App Logo converter in Python.
+For the current implementation plan, design artifacts, and data model,
+read the plan at specs/001-app-logo-convert/plan.md
 <!-- SPECKIT END -->

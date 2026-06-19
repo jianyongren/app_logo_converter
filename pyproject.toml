@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=64", "wheel"]
+build-backend = "setuptools.backends._legacy:_Backend"
+
+[project]
+name = "logo-converter"
+version = "0.1.0"
+description = "Cross-platform App Logo converter supporting Android, iOS, and macOS"
+authors = [{name = "App Logo Converter Contributors"}]
+requires-python = ">=3.9"
+dependencies = [
+    "Pillow>=10.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/renjianyong/app_logo_converter"
+
+[project.scripts]
+logo-converter = "logo_converter.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
