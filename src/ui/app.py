@@ -321,6 +321,7 @@ class AppLogoConverterUI:
         self._round_scale_var.set(SCALE_DEFAULT)
         self._sync_var.set(True)
         self._build_sliders()
+        self._slider_frame.update_idletasks()
         self.square_preview.scale = 1.0
         self.square_preview.offset_x = 0
         self.square_preview.offset_y = 0
