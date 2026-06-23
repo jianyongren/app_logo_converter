@@ -16,7 +16,7 @@ logo-converter [OPTIONS] <INPUT>
 
 | 参数 | 类型 | 必填 | 说明 |
 |------|------|------|------|
-| `INPUT` | `str`（文件路径） | 是 | 输入 Logo 图片路径（PNG 或 JPG） |
+| `INPUT` | `str`（文件路径） | 是 | 输入 Logo 图片路径（PNG、JPG 或 WebP） |
 
 ## 3. 可选参数
 
@@ -85,7 +85,7 @@ logo-converter [OPTIONS] <INPUT>
 ```
 
 ```
-错误：不支持的图片格式 "logo.gif"（支持的格式：PNG, JPG/JPEG）
+错误：不支持的图片格式 "logo.gif"（支持的格式：PNG, JPG/JPEG, WebP）
 ```
 
 异常场景输出完整 Python 异常堆栈到 stderr：

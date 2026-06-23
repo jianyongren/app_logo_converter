@@ -11,12 +11,12 @@
 | `path` | `Path` | 输入文件路径 |
 | `width` | `int` | 原始宽度（px） |
 | `height` | `int` | 原始高度（px） |
-| `format` | `ImageFormat` | 图片格式（PNG / JPEG） |
+| `format` | `ImageFormat` | 图片格式（PNG / JPEG / WebP） |
 | `has_alpha` | `bool` | 是否包含 Alpha 通道 |
 
 **验证规则**：
 - 文件必须存在且可读
-- 支持的格式：PNG（RGBA）、JPG/JPEG（自动添加 Alpha 通道）
+- 支持的格式：PNG（RGBA）、JPG/JPEG（自动添加 Alpha 通道）、WebP（无损含 RGBA，有损自动添加 Alpha 通道）
 - 不支持的格式 → 抛出 `UnsupportedFormatError`
 - 损坏的图片文件 → 抛出 `ImageLoadError`
 
@@ -226,6 +226,6 @@ SquareCanvas
 
 | 错误 | 继承自 | 触发条件 |
 |------|--------|---------|
-| `UnsupportedFormatError` | `ValueError` | 输入图片格式非 PNG/JPG |
+| `UnsupportedFormatError` | `ValueError` | 输入图片格式非 PNG/JPG/WebP |
 | `ImageLoadError` | `IOError` | 文件无法读取或损坏 |
 | `ImageProcessError` | `RuntimeError` | 处理过程中发生意外错误 |

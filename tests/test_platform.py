@@ -252,3 +252,42 @@ def test_convert_logo_no_margin():
         )
         assert manifest.detected_margin == 0
         assert len(manifest.platforms[Platform.ANDROID]) == 10
+
+
+# --- WebP end-to-end tests ---
+
+def test_convert_logo_webp_lossless():
+    """T050: Lossless WebP input should produce same results as PNG."""
+    with tempfile.TemporaryDirectory() as tmpdir_png, tempfile.TemporaryDirectory() as tmpdir_webp:
+        manifest_png = convert_logo(
+            source_path="tests/fixtures/logo-600.png",
+            platforms=[Platform.ANDROID, Platform.IOS, Platform.MACOS],
+            output_base=tmpdir_png,
+        )
+        manifest_webp = convert_logo(
+            source_path="tests/fixtures/logo-600.webp",
+            platforms=[Platform.ANDROID, Platform.IOS, Platform.MACOS],
+            output_base=tmpdir_webp,
+        )
+        # Same margin detection
+        assert manifest_webp.detected_margin == manifest_png.detected_margin
+        # Same number of output files
+        assert len(manifest_webp.platforms[Platform.ANDROID]) == 10
+        assert len(manifest_webp.platforms[Platform.IOS]) == 18
+        assert len(manifest_webp.platforms[Platform.MACOS]) == 8
+
+
+def test_convert_logo_webp_lossy():
+    """T050: Lossy WebP input should complete full pipeline successfully."""
+    with tempfile.TemporaryDirectory() as tmpdir:
+        manifest = convert_logo(
+            source_path="tests/fixtures/logo-600-lossy.webp",
+            platforms=[Platform.ANDROID, Platform.IOS, Platform.MACOS],
+            output_base=tmpdir,
+        )
+        # Lossy WebP has no alpha, so after RGBA conversion it may detect
+        # different margins than the PNG. Just verify output is produced.
+        assert len(manifest.platforms[Platform.ANDROID]) == 10
+        assert len(manifest.platforms[Platform.IOS]) == 18
+        assert len(manifest.platforms[Platform.MACOS]) == 8
+        assert manifest.detected_margin >= 0

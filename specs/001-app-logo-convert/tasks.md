@@ -44,17 +44,17 @@
 
 ## 阶段 3：User Story 1 - 输入原始图片并处理为纯净内容图像 (优先级：P1) 🎯 MVP
 
-**目标**：实现正方形化、透明边距检测、裁剪为纯净内容的核心处理链。支持 PNG 和 JPG 输入。
+**目标**：实现正方形化、透明边距检测、裁剪为纯净内容的核心处理链。支持 PNG、JPG 和 WebP 输入。
 
 **独立测试**：提供一张 600×600 px 图片（居中 500×500 内容，四周 50px 透明），运行测试后验证检测到边距 50px，裁剪后尺寸为 500×500 px。
 
 ### User Story 1 的实现
 
-- [X] T007 [US1] 在 src/core/canvas.py 实现 load_image() 函数——加载 PNG/JPG 图片，验证格式，JPG 自动创建 Alpha 通道，返回 RGBA 模式的 PIL.Image 对象。文件路径检查和异常处理。
+- [X] T007 [US1] 在 src/core/canvas.py 实现 load_image() 函数——加载 PNG/JPG/WebP 图片，验证格式，JPG 和有损 WebP 自动创建 Alpha 通道，返回 RGBA 模式的 PIL.Image 对象。文件路径检查和异常处理。
 - [X] T008 [US1] 在 src/core/canvas.py 实现 square_canvas() 函数——短边两侧补充透明像素（Alpha=0），返回正方形 PIL.Image。含偏移量记录。
 - [X] T009 [US1] 在 src/core/canvas.py 实现 detect_margins() 函数——四边逐行扫描 Alpha>10 的有效像素，返回 MarginDetectionResult（top/bottom/left/right + safe_margin）。
 - [X] T010 [US1] 在 src/core/canvas.py 实现 crop_to_content() 函数——按统一安全边距裁剪正方形画布，返回纯净内容 PIL.Image。
-- [X] [P] [US1] 在 tests/test_canvas.py 编写测试——测试正方形化（非正方形输入、已正方形跳过）、边距检测（有透明边距、无边距、不规则透明区域）、裁剪（边距>0、边距=0）、JPG 输入自动加 Alpha 通道、无效格式/损坏文件错误处理。
+- [X] [P] [US1] 在 tests/test_canvas.py 编写测试——测试正方形化（非正方形输入、已正方形跳过）、边距检测（有透明边距、无边距、不规则透明区域）、裁剪（边距>0、边距=0）、JPG/有损WebP 输入自动加 Alpha 通道、WebP 无损输入保留 Alpha 通道、无效格式/损坏文件错误处理。
 
 **检查点**：此时User Story 1 应完全可用且可独立测试。可通过 Python 交互式导入 src/core/canvas.py 验证处理链。
 
@@ -200,6 +200,26 @@
 
 ---
 
+## 阶段 12：WebP 输入格式支持 (优先级：P2)
+
+**目标**：输入图片新增 WebP 格式支持。Pillow 原生支持 WebP 解码——无损 WebP 含 RGBA 通道直接使用，有损 WebP 无 Alpha 通道时自动创建 Alpha 通道（与 JPG 处理一致）。
+
+**独立测试**：提供 WebP 格式的输入图片（包括无损含透明、有损不含透明两种），运行 `--cli` 后验证正常完成所有平台生成。
+
+### WebP 输入支持的实现
+
+- [X] T048 [US1] 生成 WebP 测试夹具——将 tests/fixtures/logo-600.png 分别转换为无损 WebP（logo-600.webp，保留透明通道）和有损 WebP（logo-600-lossy.webp，无 Alpha），存入 tests/fixtures/
+
+- [X] T049 [P] [US1] 在 tests/test_canvas.py 新增 WebP 输入测试——测试无损 WebP 加载后 Alpha 通道保留、有损 WebP 加载后自动创建 Alpha 通道、WebP 输入后的处理链完整性（正方形化→边距检测→裁剪结果与 PNG 输入结果一致）
+
+- [X] T050 [P] [US1] 在 tests/test_platform.py 新增 WebP 端到端测试——提供 WebP 输入运行全流程，验证各平台输出文件与 PNG 输入结果一致
+
+- [X] T051 更新 quickstart.md 中验证场景，增加 WebP 输入使用示例——`python -m logo_converter tests/fixtures/logo-600.webp --cli`
+
+**检查点**：WebP 输入格式支持完成。用户可使用 PNG、JPG、WebP 三种格式作为输入。
+
+---
+
 ## Dependencies & Execution Order（依赖与执行顺序）
 
 ### 阶段依赖
@@ -215,6 +235,7 @@
 - **User Story 5 UI 端（阶段 9）**：依赖阶段 8（共用 `apply_circle_mask`、输出规格）
 - **双模式入口（阶段 10）**：依赖阶段 9（UI 入口需要 app.py）
 - **测试与文档（阶段 11）**：依赖阶段 8–10
+- **WebP 输入（阶段 12）**：依赖阶段 7（US1–US4 已稳定）
 
 ### User Story 依赖
 
@@ -235,6 +256,7 @@
 - 阶段 8：T035 测试可与 T030–T034 实现并行（基于接口提前编写）
 - 阶段 9：T037（preview.py）和 T038（controls.py）可并行（不同文件）
 - 阶段 11：T045（test_ui.py）和 T046（README）可并行
+- 阶段 12：T049（test_canvas.py）和 T050（test_platform.py）可并行（不同测试文件）
 
 ---
 
@@ -247,6 +269,16 @@
 
 # T032 render_android 改造依赖 T030 + T031 完成后
 # T035 测试可在 T030/T031 完成后基于接口编写
+```
+
+## 并行示例：阶段 12（WebP 输入）
+
+```bash
+# T048 生成夹具后，以下可同时启动：
+任务：T049 新增 test_canvas.py WebP 输入测试
+任务：T050 新增 test_platform.py WebP 端到端测试
+
+# T051 更新文档依赖 T048–T050 完成
 ```
 
 ## 并行示例：阶段 9（US5 UI 端）
@@ -273,6 +305,7 @@
 2. 完成阶段 9：交互式 UI → **图形界面预览调整** milestone
 3. 完成阶段 10：双模式入口 → **CLI/UI 自由切换**
 4. 完成阶段 11：测试与文档 → **发布就绪**
+5. 完成阶段 12：WebP 输入支持 → **支持 PNG/JPG/WebP 三种输入格式**
 
 ---
 
@@ -283,4 +316,4 @@
 - 每个User Story应可独立完成和测试
 - 每个任务或逻辑组完成后提交
 - 在任何检查点停止以独立验证故事
-- 阶段 8–11 共 18 个新任务（T030–T047）
+- 阶段 8–12 共 22 个新任务（T030–T051）

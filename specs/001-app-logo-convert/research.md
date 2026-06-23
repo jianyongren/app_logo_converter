@@ -84,7 +84,7 @@ img.resize((size, size), Image.LANCZOS)
 
 | 依赖 | 类型 | 理由 |
 |------|------|------|
-| `Pillow>=10.0` | 运行时 | 图片加载、处理、缩放、PNG/WebP 编码、icns 生成、ImageTk UI 集成 |
+| `Pillow>=10.0` | 运行时 | 图片加载、处理、缩放、PNG/WebP 编解码、icns 生成、ImageTk UI 集成 |
 | `pytest>=7.0` | 开发 | 测试框架（符合宪法要求） |
 | `pytest-cov` | 开发 | 覆盖率报告 |
 
@@ -104,15 +104,19 @@ img.resize((size, size), Image.LANCZOS)
 - `PyQt/PySide`：功能强大但引入重型依赖，安装复杂，不符合 YAGNI
 - `gradio/streamlit`：Web-based，需要额外依赖和浏览器，非本地桌面工具
 
-## 8. WebP 编码支持
+## 8. WebP 编解码支持
 
 ### 决策
-使用 Pillow 内置 WebP 编码
+使用 Pillow 内置 WebP 编解码，支持输入（解码）和输出（编码）
 
 ### 理由
-- Pillow 10.0+ 内置 WebP 支持，`img.save("file.webp", format="WEBP")` 即可
-- Android 官方推荐 WebP 格式用于应用图标
-- 与现有 PNG 编码路径一致，无需额外依赖
+- Pillow 10.0+ 内置 WebP 支持：`Image.open("file.webp")` 解码、`img.save("file.webp", format="WEBP")` 编码
+- WebP 无损格式原生支持 RGBA（Alpha 通道）；有损 WebP 无 Alpha 通道时自动创建 Alpha 通道（与 JPG 处理一致）
+- Android 官方推荐 WebP 格式用于应用图标输出
+- 与现有 PNG 编解码路径一致，无需额外依赖
+
+### 替代方案
+- 无——Pillow 是项目唯一图像处理依赖，WebP 编解码已内置
 
 ## 9. 已确认的决策（来自规格说明 Clarifications）
 

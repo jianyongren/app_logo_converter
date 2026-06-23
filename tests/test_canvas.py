@@ -176,6 +176,54 @@ def test_crop_margin_too_large():
         crop_to_content(img, 60)
 
 
+# --- WebP input tests ---
+
+def test_load_webp_lossless():
+    """T049: Lossless WebP should load with alpha channel preserved."""
+    img = load_image(FIXTURES_DIR / "logo-600.webp")
+    assert img.mode == "RGBA"
+    assert img.size == (600, 600)
+    # Corner pixels should be transparent (original has 50px transparent margin)
+    pixels = img.load()
+    assert pixels[0, 0][3] == 0, "Lossless WebP alpha channel should be preserved"
+
+
+def test_load_webp_lossy():
+    """T049: Lossy WebP should auto-add alpha channel (RGB -> RGBA)."""
+    img = load_image(FIXTURES_DIR / "logo-600-lossy.webp")
+    assert img.mode == "RGBA"
+    assert img.size == (600, 600)
+
+
+def test_webp_pipeline_same_as_png():
+    """T049: WebP input processing chain should produce same results as PNG."""
+    # Process PNG input
+    png_img = load_image(FIXTURES_DIR / "logo-600.png")
+    png_square, _, _ = square_canvas(png_img)
+    png_margin = detect_margins(png_square)
+    png_cropped = crop_to_content(png_square, png_margin.safe_margin)
+
+    # Process lossless WebP input
+    webp_img = load_image(FIXTURES_DIR / "logo-600.webp")
+    webp_square, _, _ = square_canvas(webp_img)
+    webp_margin = detect_margins(webp_square)
+    webp_cropped = crop_to_content(webp_square, webp_margin.safe_margin)
+
+    # Results should be identical
+    assert png_margin.safe_margin == webp_margin.safe_margin
+    assert png_cropped.size == webp_cropped.size
+
+
+def test_webp_lossy_pipeline_produces_output():
+    """T049: Lossy WebP input should complete the full processing chain."""
+    img = load_image(FIXTURES_DIR / "logo-600-lossy.webp")
+    square, _, _ = square_canvas(img)
+    margin = detect_margins(square)
+    cropped = crop_to_content(square, margin.safe_margin)
+    assert cropped.mode == "RGBA"
+    assert cropped.size[0] > 0 and cropped.size[1] > 0
+
+
 # --- Integration test from US1 acceptance criteria ---
 
 def test_full_pipeline_us1_acceptance1():

@@ -14,7 +14,7 @@ from src.models.types import (
     ImageProcessError,
 )
 
-SUPPORTED_EXTENSIONS = {".png", ".jpg", ".jpeg"}
+SUPPORTED_EXTENSIONS = {".png", ".jpg", ".jpeg", ".webp"}
 
 # Alpha threshold: values > 10 are considered non-transparent
 ALPHA_THRESHOLD = 10
@@ -23,7 +23,8 @@ ALPHA_THRESHOLD = 10
 def load_image(path: str | Path) -> Image.Image:
     """Load and validate an image file.
 
-    Supports PNG (RGBA) and JPG/JPEG (auto-adds alpha channel).
+    Supports PNG (RGBA), JPG/JPEG (auto-adds alpha channel),
+    and WebP (lossless with RGBA kept as-is, lossy auto-adds alpha channel).
 
     Returns:
         PIL.Image in RGBA mode.

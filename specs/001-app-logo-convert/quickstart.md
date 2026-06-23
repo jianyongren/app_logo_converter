@@ -145,6 +145,22 @@ python -m logo_converter tests/fixtures/logo-600.png
 - 输出提示信息 "未检测到图形环境，自动切换到 CLI 模式"
 - 正常完成所有平台生成
 
+### 场景 9：WebP 输入格式（P2 — WebP Input Support）
+
+验证 WebP 格式输入支持。
+
+```bash
+# 无损 WebP（含透明通道）
+python -m logo_converter tests/fixtures/logo-600.webp --cli
+
+# 有损 WebP（无透明通道，程序自动创建 Alpha）
+python -m logo_converter tests/fixtures/logo-600-lossy.webp --cli
+```
+
+**预期结果**：
+- 无损 WebP 输入处理结果与 PNG 输入一致（相同的边距检测值、相同的输出文件数量）
+- 有损 WebP 输入完成全平台生成，自动添加 Alpha 通道
+
 ## 自动化测试
 
 ```bash
@@ -164,8 +180,8 @@ pytest tests/test_cli.py -v
 
 | 测试模块 | 测试内容 | 关键断言 |
 |---------|---------|---------|
-| `test_canvas.py` | 正方形化、边距检测、裁剪 | 检测边距值正确、裁剪后尺寸正确、非正方形输入补充透明边距正确 |
-| `test_platform.py` | 平台画布创建、缩放输出、圆形蒙版、WebP 编码 | 输出文件数量匹配规格（Android 10 文件）、尺寸正确、圆形蒙版生效、WebP 格式正确 |
+| `test_canvas.py` | 正方形化、边距检测、裁剪、WebP 输入 | 检测边距值正确、裁剪后尺寸正确、非正方形输入补充透明边距正确、WebP 无损保留 Alpha、有损自动添加 Alpha |
+| `test_platform.py` | 平台画布创建、缩放输出、圆形蒙版、WebP 编解码 | 输出文件数量匹配规格（Android 10 文件）、尺寸正确、圆形蒙版生效、WebP 格式正确、WebP 输入端到端一致性 |
 | `test_cli.py` | 参数解析、`--cli` 路由、错误处理 | 各参数组合解析正确、无效参数报错、帮助信息完整 |
 | `test_ui.py` | 缩放裁剪逻辑、同步/独立切换、导出管线 | 绿色框裁剪正确、透明填充正确、模式切换状态保留/联动正确 |
 

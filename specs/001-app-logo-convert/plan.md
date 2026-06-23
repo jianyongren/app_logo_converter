@@ -18,7 +18,7 @@ Android 平台输出方形（`ic_launcher.webp`）和圆形（`ic_launcher_round
 **主要依赖**：
 - `argparse`（标准库 — CLI 参数解析）
 - `tkinter`（标准库 — 交互式 UI，零新增依赖）
-- `Pillow>=10.0`（图像处理 — resize、PNG/WebP 编码、icns 写入、ImageTk 集成）
+- `Pillow>=10.0`（图像处理 — resize、PNG/WebP 编解码、icns 写入、ImageTk 集成）
 **存储**：不适用（全部在进程内存中处理，无持久存储）
 **测试**：pytest（核心图像处理逻辑自动化测试；tkinter UI 行为手动验证）
 **目标平台**：macOS、Linux、Windows（跨平台 CLI + GUI 工具）
@@ -26,6 +26,7 @@ Android 平台输出方形（`ic_launcher.webp`）和圆形（`ic_launcher_round
 **性能目标**：10 秒内完成所有平台 Logo 生成（SC-001）；UI 滑块预览刷新 <200ms（SC-009）
 **约束条件**：全部在进程内存中处理，不产生临时文件；目标峰值内存 <128 MB；输出目录以 `output-YYYYMMDD-HHMM` 格式自动命名；无图形环境时自动回退 CLI
 **规模/范围**：跨平台图标转换工具，3 个目标平台，Android 10 个输出文件（5 方形 + 5 圆形），iOS 18 个，macOS 8 个（7 PNG + 1 icns），共约 36 个输出文件
+**输入格式**：PNG、JPG/JPEG、WebP（Pillow 原生支持 WebP 解码）
 
 ## Constitution Check
 
@@ -37,7 +38,7 @@ Android 平台输出方形（`ic_launcher.webp`）和圆形（`ic_launcher_round
 | **原则一：外部依赖评审** | ✅ 通过 | Pillow 是图像处理的必需依赖，标准库无法替代。已在技术背景中记录理由。 |
 | **原则二：CLI 接口优先** | ✅ 通过 | `--cli` 保持 CLI 行为，argparse 解析参数，退出码遵循惯例。UI 为默认模式，CLI 通过 `--cli` 访问。 |
 | **原则三：简洁至上（YAGNI）** | ✅ 通过 | 不做纯色背景检测，圆形直接施加蒙版。UI 用 tkinter 最简方案。 |
-| **原则四：测试覆盖** | ✅ 通过 | 核心图像处理逻辑（圆形蒙版、缩放裁剪、WebP 编码）pytest 自动化测试；tkinter 行为手动验证 |
+| **原则四：测试覆盖** | ✅ 通过 | 核心图像处理逻辑（圆形蒙版、缩放裁剪、WebP 编解码）pytest 自动化测试；tkinter 行为手动验证 |
 | **原则五：文档同步** | ✅ 通过 | docstring、README、speckit 制品使用简体中文 |
 
 **结论**：所有门禁无违规，无需论证 Exception。
@@ -271,3 +272,9 @@ ANDROID_OUTPUT_SIZES = [
 更新 plan.md 以对齐 spec.md 中的交互式 UI、圆形图标、双模式入口、Android WebP 统一格式和同步/独立开关等变更。新增 `src/ui/` 包结构，更新 Constitution Check 以反映 tkinter 标准库使用。
 
 **Modified Sections**: Summary, Technical Context, Constitution Check, Project Structure, 新增 CLI 模式/UI 设计/数据模型变更/实现步骤章节
+
+### 2026-06-23 — 增量更新：WebP 输入格式支持
+
+对齐 spec.md 变更——输入图片新增 WebP 格式支持。更新 Technical Context（Pillow 依赖描述从"PNG/WebP 编码"改为"PNG/WebP 编解码"，新增输入格式条目）；同步更新 research.md（#8 从仅编码扩展为编解码）、data-model.md（SourceImage 格式/验证规则/错误类型）、contracts/cli.md（INPUT 参数描述/错误消息格式列表）。
+
+**Modified Sections**: Technical Context（依赖描述、输入格式）
