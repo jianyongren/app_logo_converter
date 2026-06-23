@@ -111,25 +111,29 @@ class PreviewPanel(tk.Frame):
         margin_px = int(PREVIEW_SIZE * margin_pct)
         frame_size = PREVIEW_SIZE - 2 * margin_px
 
+        # Corner radius for rounded rectangle (20% of preview size, matching
+        # the approximate OS-level icon mask corner radius on all platforms)
+        corner_radius = int(PREVIEW_SIZE * 0.20)
+
         # Draw semi-transparent overlay (outside green frame)
         overlay = Image.new(
             "RGBA", (PREVIEW_SIZE, PREVIEW_SIZE), MASK_COLOR
         )
+        overlay_draw = ImageDraw.Draw(overlay)
 
         if self.is_round:
             # Cut out circle from overlay
-            overlay_draw = ImageDraw.Draw(overlay)
             overlay_draw.ellipse(
                 [margin_px, margin_px, margin_px + frame_size - 1,
                  margin_px + frame_size - 1],
                 fill=(0, 0, 0, 0),
             )
         else:
-            # Cut out rectangle from overlay
-            overlay_draw = ImageDraw.Draw(overlay)
-            overlay_draw.rectangle(
+            # Cut out rounded rectangle from overlay
+            overlay_draw.rounded_rectangle(
                 [margin_px, margin_px, margin_px + frame_size - 1,
                  margin_px + frame_size - 1],
+                radius=corner_radius,
                 fill=(0, 0, 0, 0),
             )
 
@@ -152,24 +156,26 @@ class PreviewPanel(tk.Frame):
         # Composite overlay on top
         canvas_img = Image.alpha_composite(canvas_img, overlay)
 
+        # Draw green frame outline on the composited image
+        frame_draw = ImageDraw.Draw(canvas_img)
+        if self.is_round:
+            frame_draw.ellipse(
+                [margin_px, margin_px,
+                 margin_px + frame_size - 1, margin_px + frame_size - 1],
+                outline=GREEN_FRAME, width=2,
+            )
+        else:
+            frame_draw.rounded_rectangle(
+                [margin_px, margin_px,
+                 margin_px + frame_size - 1, margin_px + frame_size - 1],
+                radius=corner_radius,
+                outline=GREEN_FRAME, width=2,
+            )
+
         self._photo = ImageTk.PhotoImage(canvas_img)
         self._canvas_img_id = self.canvas.create_image(
             PREVIEW_SIZE // 2, PREVIEW_SIZE // 2, image=self._photo
         )
-
-        # Draw green frame outline
-        if self.is_round:
-            self.canvas.create_oval(
-                margin_px, margin_px,
-                margin_px + frame_size - 1, margin_px + frame_size - 1,
-                outline=GREEN_FRAME, width=2,
-            )
-        else:
-            self.canvas.create_rectangle(
-                margin_px, margin_px,
-                margin_px + frame_size - 1, margin_px + frame_size - 1,
-                outline=GREEN_FRAME, width=2,
-            )
 
     def get_state(self) -> dict:
         """Get current preview state."""

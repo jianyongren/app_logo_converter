@@ -2,6 +2,8 @@
 
 跨平台 App Logo 转换工具。输入一张原始 Logo 图片，自动生成 Android、iOS、macOS 三个平台所需的全部尺寸和格式。
 
+![App Logo Converter UI](docs/screenshots/AppLogoConverter.png)
+
 ## 功能
 
 - **智能处理**：自动正方形化、检测透明边距、裁剪为纯净内容
@@ -12,6 +14,7 @@
   - **Android**：10 个 WebP 文件（5 个方形 `ic_launcher.webp` + 5 个圆形 `ic_launcher_round.webp`），方形安全边距约 10%、圆形约 5%
   - **iOS**：18 个 PNG 文件（20×20 ~ 1024×1024），安全边距约 5%
   - **macOS**：7 个 PNG 尺寸 + icon.icns，安全边距约 5%
+- **多格式输入**：支持 PNG、JPG/JPEG、WebP 三种常见图片格式
 - **全内存处理**：不产生临时文件
 - **纯 Python**：基于 Pillow，无需系统工具（无需 iconutil）
 
@@ -69,7 +72,7 @@ python -m src --help
 
 | 参数 | 说明 |
 |------|------|
-| `INPUT` | 输入 Logo 图片路径（PNG 或 JPG） |
+| `INPUT` | 输入 Logo 图片路径（PNG、JPG 或 WebP） |
 | `--cli` | 使用 CLI 模式（跳过交互式 UI） |
 | `-o, --output` | 输出目录的父目录路径（默认：当前目录） |
 | `-p, --platform` | 目标平台，逗号分隔（android/ios/macos），默认全部。UI 模式下作为初始选中状态 |

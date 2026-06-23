@@ -58,7 +58,7 @@ def build_parser() -> argparse.ArgumentParser:
         ),
     )
 
-    parser.add_argument("input", type=str, help="输入 Logo 图片路径（PNG 或 JPG）")
+    parser.add_argument("input", type=str, help="输入 Logo 图片路径（PNG、JPG 或 WebP）")
     parser.add_argument(
         "-o", "--output",
         type=str,
