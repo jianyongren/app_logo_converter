@@ -1,0 +1,68 @@
+specs/001-app-logo-convert/research.md
+  s_ea2888685abb28::t_1826975a978573 87
+  s_ea2888685abb28::t_3623695c04e0a6 107,110,113-119
+src/core/canvas.py
+  s_ea2888685abb28::t_bf12122b55f5a9 26-27
+  s_ea2888685abb28::t_7a04e5f0bad920 17
+specs/001-app-logo-convert/quickstart.md
+  s_ea2888685abb28::t_25d03ab83c55c5 148-162
+  s_ea2888685abb28::t_7e2670a241bb3f 183-184
+.gitignore
+  h_2bf3572cbd7978 32
+specs/001-app-logo-convert/plan.md
+  s_ea2888685abb28::t_ec807e8f312669 21,29
+  s_ea2888685abb28::t_fe5e167de27890 41
+  s_ea2888685abb28::t_daf8412fc81ea2 275-280
+specs/001-app-logo-convert/contracts/cli.md
+  s_ea2888685abb28::t_14fa4eda017941 88
+  s_ea2888685abb28::t_e2563ec7f9c6cd 19
+specs/001-app-logo-convert/tasks.md
+  s_ea2888685abb28::t_b1448106d9d08b 319
+  s_ea2888685abb28::t_b5f7988c895a88 57
+  s_ea2888685abb28::t_ed129393ea9e18 203-210,212,214,216,218-222
+  s_ea2888685abb28::t_5cd1e6b494b6d3 238
+  s_ea2888685abb28::t_af80f874ee0430 47
+  s_ea2888685abb28::t_21cde75c862011 211,213,215,217
+  s_ea2888685abb28::t_b878a8f253fd36 259
+  s_ea2888685abb28::t_df0fbe7f76fee6 53
+  s_ea2888685abb28::t_253266f20e98a4 308
+  s_ea2888685abb28::t_6e460d889429d3 274-283
+specs/001-app-logo-convert/data-model.md
+  s_ea2888685abb28::t_da4b754b213ff6 14
+  s_ea2888685abb28::t_74a25288379885 19
+  s_ea2888685abb28::t_b2b6a9c161aea1 229
+tests/test_canvas.py
+  s_ea2888685abb28::t_ebc564fbd39b95 179-226
+tests/test_platform.py
+  s_ea2888685abb28::t_dcccf9c48e2958 255-293
+specs/001-app-logo-convert/checklists/requirements.md
+  s_ea2888685abb28::t_3331040fea6673 3-4,17-18,20-21,23,28,30-31,33,44-47
+specs/001-app-logo-convert/spec.md
+  s_ea2888685abb28::t_67667a0b8faef6 404-409
+  s_ea2888685abb28::t_420236bfbed662 300
+  s_ea2888685abb28::t_6915edeefe69a7 380
+  s_ea2888685abb28::t_a97264cd2d049f 388
+  s_ea2888685abb28::t_ffdc13ee33e17d 293
+  s_ea2888685abb28::t_0c7805750d0d40 357
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.9",
+  "base_commit_sha": "7348afc16773133e52403236132122076d87db54",
+  "prompts": {},
+  "humans": {
+    "h_2bf3572cbd7978": {
+      "author": "renjianyong <renjianyong@maetimes.com>"
+    }
+  },
+  "sessions": {
+    "s_ea2888685abb28": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "af0ddd46-a25c-4895-a1f2-8a8c6617d50a",
+        "model": "aigc/deepseek-v4-pro"
+      },
+      "human_author": "renjianyong <renjianyong@maetimes.com>"
+    }
+  }
+}
