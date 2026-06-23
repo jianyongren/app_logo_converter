@@ -1,0 +1,24 @@
+src/cli.py
+  s_4c90a922d9f3d3::t_1844caa7503bb8 61
+src/ui/preview.py
+  s_4c90a922d9f3d3::t_0b1c237b0f3434 114-117,122,132-133,136
+  s_4c90a922d9f3d3::t_53311524a3f174 159-160,162-164,168-171,175-178
+README.md
+  s_4c90a922d9f3d3::t_7c41b4020b888d 5-6,17,75
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.9",
+  "base_commit_sha": "ff04520a3fec0ada046c9f0ab0f18a3ddfc473f8",
+  "prompts": {},
+  "sessions": {
+    "s_4c90a922d9f3d3": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "365450f1-2677-4c78-999b-faa4cb91725d",
+        "model": "aigc/deepseek-v4-pro"
+      },
+      "human_author": "renjianyong <renjianyong@maetimes.com>"
+    }
+  }
+}
