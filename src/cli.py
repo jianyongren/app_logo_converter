@@ -79,6 +79,12 @@ def build_parser() -> argparse.ArgumentParser:
         help="结果摘要输出格式（默认：text）",
     )
     parser.add_argument(
+        "--cli",
+        action="store_true",
+        default=False,
+        help="使用 CLI 模式运行（跳过交互式 UI）。默认不启用，启动交互式 UI",
+    )
+    parser.add_argument(
         "-v", "--version",
         action="version",
         version=f"logo-converter {__version__}",

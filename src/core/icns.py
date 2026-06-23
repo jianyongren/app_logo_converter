@@ -8,29 +8,36 @@ from PIL import Image
 from src.models.types import MACOS_SPEC, OutputFile, Platform
 
 
-def generate_icns(pure_content: Image.Image, platform_dir: Path) -> OutputFile:
-    """Generate macOS icon.icns from the pure content image.
+def generate_icns(
+    effective_content: Image.Image,
+    platform_dir: Path,
+) -> OutputFile:
+    """Generate macOS icon.icns from the effective content image.
 
     Uses Pillow's built-in IcnsImagePlugin (pure Python, no iconutil needed)
     to create a .icns file containing all standard macOS icon sizes.
 
     Args:
-        pure_content: The cropped pure content image (square, RGBA).
+        effective_content: Square image exactly content_area × content_area.
         platform_dir: The platform output directory (e.g. output_dir/macos/).
 
     Returns:
         OutputFile record for the generated .icns file.
     """
-    # Create the master canvas (1024x1024 with 5% safe margin)
     spec = MACOS_SPEC
+
+    # Ensure effective content is at the right size for the content area
+    if effective_content.size[0] != spec.content_area:
+        effective_content = effective_content.resize(
+            (spec.content_area, spec.content_area), Image.LANCZOS
+        )
+
+    # Create platform canvas
     canvas = Image.new("RGBA", (spec.max_size, spec.max_size), (0, 0, 0, 0))
+    canvas.paste(
+        effective_content, (spec.safe_margin, spec.safe_margin), effective_content
+    )
 
-    content_size = spec.content_area
-    scaled = pure_content.resize((content_size, content_size), Image.LANCZOS)
-    canvas.paste(scaled, (spec.safe_margin, spec.safe_margin), scaled)
-
-    # Save as .icns — Pillow IcnsImagePlugin automatically includes all
-    # standard sizes (16, 32, 64, 128, 256, 512, 1024)
     platform_dir.mkdir(parents=True, exist_ok=True)
     icns_path = platform_dir / "icon.icns"
     canvas.save(str(icns_path), format="ICNS")

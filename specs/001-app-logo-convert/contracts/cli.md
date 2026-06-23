@@ -24,7 +24,8 @@ logo-converter [OPTIONS] <INPUT>
 |------|------|--------|------|
 | `-o, --output` | `str`（目录路径） | `.`（当前目录） | 输出目录的父目录路径。程序在此路径下创建 `output-YYYYMMDD-HHMM/` 目录 |
 | `-p, --platform` | `str`（逗号分隔） | `all` | 目标平台。可选值：`android`、`ios`、`macos`。支持组合：`android,macos` |
-| `-f, --format` | `str` | `text` | 结果摘要输出格式。可选值：`text`、`json` |
+| `--cli` | — | — | 使用 CLI 模式运行（跳过交互式 UI）。默认不使用 CLI 模式，启动交互式 UI |
+| `-f, --format` | `str` | `text` | 结果摘要输出格式。可选值：`text`、`json`（仅 CLI 模式有效） |
 | `-h, --help` | — | — | 显示帮助信息并退出 |
 | `-v, --version` | — | — | 显示版本信息并退出 |
 
@@ -46,11 +47,11 @@ logo-converter [OPTIONS] <INPUT>
   检测安全边距：42 px
 
   ── Android ──
-  ✓ mipmap-mdpi/    (48×48)
-  ✓ mipmap-hdpi/    (72×72)
-  ✓ mipmap-xhdpi/   (96×96)
-  ✓ mipmap-xxhdpi/  (144×144)
-  ✓ mipmap-xxxhdpi/ (192×192)
+  ✓ mipmap-mdpi/    ic_launcher.webp (48×48)
+  ✓ mipmap-mdpi/    ic_launcher_round.webp (48×48)
+  ✓ mipmap-hdpi/    ic_launcher.webp (72×72)
+  ✓ mipmap-hdpi/    ic_launcher_round.webp (72×72)
+  ...（以下省略）
   ── iOS ──
   ✓ iphone-notification/ (40×40, 60×60)
   ...（以下省略）
@@ -65,8 +66,9 @@ logo-converter [OPTIONS] <INPUT>
   "original_copy": "/path/to/output-YYYYMMDD-HHMM/original/logo.png",
   "platforms": {
     "android": [
-      {"directory": "mipmap-mdpi", "filename": "ic_launcher.png", "size": 48},
-      {"directory": "mipmap-hdpi", "filename": "ic_launcher.png", "size": 72}
+      {"directory": "mipmap-mdpi", "filename": "ic_launcher.webp", "size": 48},
+      {"directory": "mipmap-mdpi", "filename": "ic_launcher_round.webp", "size": 48},
+      {"directory": "mipmap-hdpi", "filename": "ic_launcher.webp", "size": 72}
     ],
     "ios": [],
     "macos": []
@@ -108,21 +110,24 @@ Traceback (most recent call last):
 ## 8. 使用示例
 
 ```bash
-# 基本用法（生成所有平台）
+# 基本用法（默认启动交互式 UI）
 logo-converter logo.png
 
-# 指定输出目录
-logo-converter logo.png --output ~/projects/my-app/assets
+# CLI 模式（生成所有平台）
+logo-converter logo.png --cli
 
-# 仅生成特定平台
-logo-converter logo.png --platform android
-logo-converter logo.png --platform ios,macos
+# CLI 模式 + 指定输出目录
+logo-converter logo.png --cli --output ~/projects/my-app/assets
 
-# JSON 格式输出
-logo-converter logo.png --format json
+# CLI 模式 + 仅生成特定平台
+logo-converter logo.png --cli --platform android
+logo-converter logo.png --cli --platform ios,macos
+
+# CLI 模式 + JSON 格式输出
+logo-converter logo.png --cli --format json
 
 # 组合使用
-logo-converter logo.png -o ./output -p ios,macos -f json
+logo-converter logo.png --cli -o ./output -p ios,macos -f json
 
 # 查看帮助
 logo-converter --help
@@ -136,9 +141,15 @@ logo-converter --version
 程序入口 `cli.py` 调用 `core/` 模块执行处理流程，后者使用 `models/` 中的类型定义。完整调用链：
 
 ```
-cli.py（参数解析）
-  └── core/canvas.py（正方形化 → 边距检测 → 裁剪）
-  └── core/platform.py（各平台画布 → 缩放 → 输出）
-  └── core/icns.py（macOS icns 组装）
-  └── models/types.py（OutputManifest 构建与序列化）
+__main__.py（入口路由）
+  ├── --cli → cli.py（CLI 模式）
+  │            └── core/canvas.py（正方形化 → 边距检测 → 裁剪）
+  │            └── core/platform.py（各平台画布 → 缩放 → 输出）
+  │            └── core/icns.py（macOS icns 组装）
+  │            └── models/types.py（OutputManifest 构建与序列化）
+  │
+  └── 默认 → ui/app.py（交互式 UI 模式）
+              └── ui/preview.py（预览面板 + 覆盖层）
+              └── ui/controls.py（滑块 + 开关 + 按钮）
+              └── core/platform.py（导出管线）
 ```

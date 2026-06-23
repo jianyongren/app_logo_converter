@@ -142,6 +142,22 @@ def test_manifest_to_dict():
     assert "ios" in data["platforms"]
 
 
+# --- --cli flag tests ---
+
+def test_cli_flag_parsed():
+    """T044: --cli flag should be parsed correctly."""
+    parser = build_parser()
+    args = parser.parse_args(["test.png", "--cli"])
+    assert args.cli is True
+
+
+def test_cli_flag_default():
+    """T044: --cli should default to False."""
+    parser = build_parser()
+    args = parser.parse_args(["test.png"])
+    assert args.cli is False
+
+
 def test_manifest_to_json():
     """US3: to_json() produces valid JSON string."""
     manifest = OutputManifest(

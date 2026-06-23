@@ -8,12 +8,12 @@
 ## Format: `[ID] [P?] [Story] Description`
 
 - **[P]**：可并行执行（不同文件，无依赖）
-- **[Story]**：该任务所属的User Story（如 US1、US2、US3）
+- **[Story]**：该任务所属的User Story（如 US1、US2、US5）
 - 描述中须包含确切文件路径
 
 ## 路径约定
 
-- **单项目 CLI 工具**：仓库根目录的 `src/`、`tests/`
+- **单项目 CLI + GUI 工具**：仓库根目录的 `src/`、`tests/`
 - 结构详见 plan.md 的 Project Structure 章节
 
 ---
@@ -114,9 +114,7 @@
 
 ---
 
-## 阶段 7：优化与横切关注点
-
-**目的**：影响多个User Story的改进
+## 阶段 7：优化与横切关注点（已完成）
 
 - [X] T027 [P] 创建 README.md——含安装说明、使用示例、参数说明、平台规格列表和常见问题
 - [X] T028 运行 quickstart.md 中的所有验证场景——确认 7 个测试场景全部通过
@@ -124,95 +122,157 @@
 
 ---
 
+## 阶段 8：User Story 5（CLI 端）— Android 圆形图标 + WebP 统一格式 (优先级：P2)
+
+**目标**：CLI 模式下，Android 方形图标输出改为 `ic_launcher.webp`（WebP 格式），新增圆形图标 `ic_launcher_round.webp`。圆形通过 `apply_circle_mask()` 对纯净内容施加内切圆蒙版实现，使用更小的安全边距（5% vs 10%）。
+
+**独立测试**：CLI 模式下运行 `--cli --platform android`，检查每个 mipmap 目录含 `ic_launcher.webp`（方形）和 `ic_launcher_round.webp`（圆形），圆形图标圆外 Alpha=0，格式为 WebP。
+
+### User Story 5（CLI 端）的实现
+
+- [X] T030 [US5] 在 src/models/types.py 更新 Android 方形 OutputSize 列表——文件名改为 `ic_launcher.webp`；新增 `ANDROID_ROUND_OUTPUT_SIZES` 常量（5 个 mipmap 尺寸，文件名 `ic_launcher_round.webp`，安全边距为方形的一半）
+
+- [X] T031 [US5] 在 src/core/platform.py 新增 `apply_circle_mask(img: Image.Image) -> Image.Image` 函数——对正方形 RGBA 图像施加内切圆蒙版，圆外 Alpha 置 0
+
+- [X] T032 [US5] 修改 src/core/platform.py 中 `render_android()` 函数——增加圆形图标渲染（创建画布 → 居中绘制 → apply_circle_mask → WebP 输出）；方形输出格式改为 WebP
+
+- [X] T033 [US5] 修改 src/core/platform.py 中 `convert_logo()` 函数——Android 平台调用时同时渲染方形和圆形
+
+- [X] T034 [US5] 更新 src/models/types.py 中 `OutputManifest.to_text()` 和 `to_dict()`，使其正确反映 Android 10 个输出文件
+
+- [X] T035 [P] [US5] 在 tests/test_platform.py 新增测试——Android 输出 10 个文件（5 方形 + 5 圆形）、每个圆形图标圆外 Alpha=0、WebP 格式正确、圆形安全边距正确
+
+**检查点**：CLI 模式下 Android 平台输出 10 个 WebP 文件，圆形图标正确施加蒙版。
+
+---
+
+## 阶段 9：User Story 5（UI 端）— 交互式 UI (优先级：P2)
+
+**目标**：实现基于 tkinter 的交互式预览窗口。左侧方形预览（绿色矩形框 + 框外半透明蒙层）、右侧圆形预览（绿色圆形框 + 框外半透明蒙层）。绿色框固定不变，滑块控制图像缩放比例（50%–150%），拖拽控制位置偏移。同步/独立开关控制滑块和拖拽的联动。导出时以绿色框为基准裁剪（超出裁掉、不足补透明色）。
+
+**独立测试**：不传 `--cli` 运行程序，验证 UI 窗口正常显示、滑块调整实时生效、导出文件正确。
+
+### User Story 5（UI 端）的实现
+
+- [X] T036 [US5] 创建 src/ui/ 包目录及 src/ui/__init__.py
+
+- [X] T037 [P] [US5] 在 src/ui/preview.py 实现 `PreviewPanel` 类（tkinter Frame）——渲染预览图像（Pillow → ImageTk）、绘制绿色有效区域框（方形为矩形描边、圆形为圆形描边）、框外半透明蒙层、支持拖拽位置偏移、响应缩放比例变化
+
+- [X] T038 [P] [US5] 在 src/ui/controls.py 实现 `ControlPanel` 类（tkinter Frame）——同步/独立切换开关、平台复选框（Android/iOS/macOS）、缩放滑块（50%–150%，100% = US1 有效图像填满绿色框）、重置按钮（恢复 100% + 居中 + 回同步模式）、导出选中平台按钮
+
+- [X] T039 [US5] 在 src/ui/app.py 实现 `AppLogoConverterUI` 主窗口类——左右分栏（PanedWindow）布局、加载 US1 处理结果、数据流串联（滑块/拖拽 → 预览更新；导出 → 绿色框裁剪 + 透明填充 → platform.py 写文件）、同步/独立模式状态管理（切独立保留各自值、切同步以焦点为基准）
+
+- [X] T040 [US5] 在 src/ui/app.py 实现导出管线——获取当前缩放比例和位置偏移 → 以绿色框为基准裁剪图像 → 各平台 render 输出
+
+- [X] T041 [US5] 在 src/ui/app.py 实现 headless 环境检测——tkinter 初始化失败时自动回退 CLI 模式并提示
+
+**检查点**：UI 模式完整可用。用户可通过图形界面预览和调整后导出。
+
+---
+
+## 阶段 10：双模式入口 + CLI/UI 集成 (优先级：P2)
+
+**目标**：实现 `--cli` 参数路由，默认进 UI、加 `--cli` 进 CLI 模式。`-p` 参数在 UI 模式下作为平台复选框初始选中状态。
+
+**独立测试**：`python -m logo_converter logo.png` 启动 UI；`python -m logo_converter logo.png --cli` 走 CLI 模式；`python -m logo_converter logo.png -p android` 启动 UI 且仅预选 Android。
+
+### 双模式入口的实现
+
+- [X] T042 [US4] 在 src/cli.py 添加 `--cli` 标志（`store_true`），默认 False
+
+- [X] T043 [US4] 修改 src/__main__.py —— 解析参数，无 `--cli` 则 `import ui.app` 启动 UI，有 `--cli` 则走原有 CLI 路径
+
+- [X] T044 [US4] 在 tests/test_cli.py 新增测试——`--cli` 参数解析正确性、默认不传 `--cli` 行为
+
+**检查点**：双模式入口完整。用户可自由切换 CLI 和 UI 模式。
+
+---
+
+## 阶段 11：测试与文档
+
+**目的**：UI 核心逻辑测试覆盖和文档更新
+
+- [X] T045 [P] [US5] 在 tests/test_ui.py 编写测试——`apply_circle_mask()` 圆外像素 Alpha=0、绿色框裁剪逻辑（正常/超出/不足）、缩放比例计算正确性、同步/独立模式状态切换逻辑（保留/联动）、重置恢复逻辑
+
+- [X] T046 更新 README.md——增加 UI 模式使用说明、`--cli` 参数说明、Android 圆形图标说明、WebP 格式说明
+
+- [X] T047 运行 quickstart.md 中全部 8 个验证场景确认通过
+
+---
+
 ## Dependencies & Execution Order（依赖与执行顺序）
 
 ### 阶段依赖
 
-- **设置（阶段 1）**：无依赖——可立即开始
-- **基础设施（阶段 2）**：依赖设置完成——阻塞所有User Story
-- **User Story 1（阶段 3）**：依赖基础设施完成——MVP 核心
-- **User Story 2（阶段 4）**：依赖 US1 的 canvas 模块——需要 PureContent 作为输入
-- **User Story 3（阶段 5）**：依赖 US2——需要 OutputManifest 来自平台输出
-- **User Story 4（阶段 6）**：依赖 US3 的 CLI 结构——在现有 CLI 基础上扩展参数
-- **优化（阶段 7）**：依赖所有 User Story 完成
+- **设置（阶段 1）**：无依赖——已完成
+- **基础设施（阶段 2）**：依赖设置——已完成
+- **User Story 1（阶段 3）**：依赖基础设施——已完成（MVP 核心）
+- **User Story 2（阶段 4）**：依赖 US1——已完成
+- **User Story 3（阶段 5）**：依赖 US2——已完成
+- **User Story 4（阶段 6）**：依赖 US3——已完成
+- **优化（阶段 7）**：依赖所有——已完成
+- **User Story 5 CLI 端（阶段 8）**：依赖 US2——可立即开始
+- **User Story 5 UI 端（阶段 9）**：依赖阶段 8（共用 `apply_circle_mask`、输出规格）
+- **双模式入口（阶段 10）**：依赖阶段 9（UI 入口需要 app.py）
+- **测试与文档（阶段 11）**：依赖阶段 8–10
 
-### User Story依赖
+### User Story 依赖
 
-- **User Story 1（P1）**：基础设施完成后可开始——不依赖其他故事。**🎯 MVP 范围**
-- **User Story 2（P1）**：依赖 US1 的 canvas.py 输出做输入——可通过合成 PureContent 图像独立测试
-- **User Story 3（P2）**：依赖 US2 的 OutputManifest——manifest 渲染逻辑可独立测试（mock manifest）
-- **User Story 4（P3）**：依赖 US3 的 CLI 结构——参数解析逻辑可独立测试
+- **US1（P1）**：基础设施完成后可开始。**🎯 MVP 范围**——已完成
+- **US2（P1）**：依赖 US1 的 canvas.py——已完成
+- **US3（P2）**：依赖 US2——已完成
+- **US4（P3）**：依赖 US3——已完成
+- **US5（P2）**：依赖 US2 的 platform.py 输出管线。CLI 端和 UI 端可部分并行
 
-### 每个User Story内部
+### 每个 User Story 内部
 
-- 类型定义先于实现
-- 核心处理逻辑先于 CLI 集成
-- 每个故事完成检查点后再进入下一优先级
+- 数据模型优先于处理逻辑
+- 核心处理逻辑优先于 UI 集成
+- 测试优先于文档
 
 ### 并行机会
 
-- 阶段 1：T002 和 T003 可并行
-- 阶段 2：T004 和 T006 可并行，但依赖 T001
-- 阶段 3：T011 测试编写可与其他 US1 任务并行
-- 阶段 4：T013（Android）和 T014（iOS）可并行
-- 阶段 5/6：仅在有多个开发者时可考虑阶段 6 与阶段 5 部分并行
-- 阶段 7：T027 可与其他任务并行
+- 阶段 8：T035 测试可与 T030–T034 实现并行（基于接口提前编写）
+- 阶段 9：T037（preview.py）和 T038（controls.py）可并行（不同文件）
+- 阶段 11：T045（test_ui.py）和 T046（README）可并行
 
 ---
 
-## 并行示例：User Story 1
+## 并行示例：阶段 8（US5 CLI 端）
 
 ```bash
 # 可同时启动的任务：
-# T007 load_image() 实现
-# T008 square_canvas() 实现
-# T011 测试编写（可基于接口提前编写）
+任务：T030 更新 types.py 模型（ANDROID_ROUND_OUTPUT_SIZES）
+任务：T031 实现 apply_circle_mask()（platform.py）
+
+# T032 render_android 改造依赖 T030 + T031 完成后
+# T035 测试可在 T030/T031 完成后基于接口编写
 ```
 
-## 并行示例：User Story 2
+## 并行示例：阶段 9（US5 UI 端）
 
 ```bash
 # 可同时启动的任务：
-任务：T013 Android 渲染实现
-任务：T014 iOS 渲染实现
-# 两个平台实现完全独立
+任务：T037 实现 preview.py（PreviewPanel）
+任务：T038 实现 controls.py（ControlPanel）
 
-# macOS 依赖 iOS 公用规格，建议 iOS 后做或独立实现
+# T039 app.py 主窗口依赖 T037 + T038 完成后串联
 ```
 
 ---
 
 ## Implementation Strategy（实施策略）
 
-### MVP 优先（仅User Story 1）
+### 当前状态
 
-1. 完成阶段 1：设置
-2. 完成阶段 2：基础设施
-3. 完成阶段 3：User Story 1（正方形化 + 边距检测 + 裁剪）
-4. **停止并验证**：通过 pytest 独立测试 US1
-5. **MVP 可用**：核心图像处理管道就绪，可通过 Python API 调用
+阶段 1–7 全部完成。CLI 模式可正常运行，Android 输出 5 个 `ic_launcher.png` 文件（PNG 格式）。
 
-### 增量交付
+### 新一轮增量交付
 
-1. 完成 设置 + 基础设施 → 基础就绪
-2. 添加 User Story 1 → 独立测试 → **MVP 里程碑**
-3. 添加 User Story 2（Android / iOS / macOS 输出）→ 全平台 Logo 生成完成
-4. 添加 User Story 3（结果摘要）→ 输出体验完善
-5. 添加 User Story 4（自定义参数）→ CLI 功能完整
-6. 优化和文档 → 发布就绪
-
-### 并行团队策略
-
-多人协作时：
-
-1. 团队共同完成 设置 + 基础设施
-2. 基础设施完成后：
-   - 开发者 A：User Story 1（处理管线）
-   - 开发者 B：User Story 2（平台输出），可在 US1 未完成时先用合成 PureContent 测试
-3. US1 + US2 完成后：
-   - 开发者 A：User Story 3（结果摘要）
-   - 开发者 B：User Story 4（自定义参数）
-4. 协同完成优化和文档
+1. 完成阶段 8：CLI 端圆形图标 + WebP 格式 → **CLI 增加 Android 圆形图标** milestone
+2. 完成阶段 9：交互式 UI → **图形界面预览调整** milestone
+3. 完成阶段 10：双模式入口 → **CLI/UI 自由切换**
+4. 完成阶段 11：测试与文档 → **发布就绪**
 
 ---
 
@@ -223,4 +283,4 @@
 - 每个User Story应可独立完成和测试
 - 每个任务或逻辑组完成后提交
 - 在任何检查点停止以独立验证故事
-- 测试用夹具图片（T003）是开发阻塞项——所有测试和手动验证依赖这些图片
+- 阶段 8–11 共 18 个新任务（T030–T047）

@@ -84,11 +84,37 @@ img.resize((size, size), Image.LANCZOS)
 
 | 依赖 | 类型 | 理由 |
 |------|------|------|
-| `Pillow>=10.0` | 运行时 | 图片加载、处理、缩放、PNG 编码、icns 生成 |
+| `Pillow>=10.0` | 运行时 | 图片加载、处理、缩放、PNG/WebP 编码、icns 生成、ImageTk UI 集成 |
 | `pytest>=7.0` | 开发 | 测试框架（符合宪法要求） |
 | `pytest-cov` | 开发 | 覆盖率报告 |
 
-## 7. 已确认的决策（来自规格说明 Clarifications）
+## 7. GUI 框架选择
+
+### 决策
+使用 `tkinter`（Python 标准库）
+
+### 理由
+- 标准库自带，零新增依赖，符合宪法"标准库优先"原则
+- `Pillow` 的 `ImageTk.PhotoImage` 可直接集成，复用现有图像处理管线
+- 跨平台支持（macOS/Linux/Windows）
+- 预览面板左右分栏（`ttk.PanedWindow`），方形/圆形对比视图
+- 无图形环境时自动回退 CLI 模式
+
+### 替代方案
+- `PyQt/PySide`：功能强大但引入重型依赖，安装复杂，不符合 YAGNI
+- `gradio/streamlit`：Web-based，需要额外依赖和浏览器，非本地桌面工具
+
+## 8. WebP 编码支持
+
+### 决策
+使用 Pillow 内置 WebP 编码
+
+### 理由
+- Pillow 10.0+ 内置 WebP 支持，`img.save("file.webp", format="WEBP")` 即可
+- Android 官方推荐 WebP 格式用于应用图标
+- 与现有 PNG 编码路径一致，无需额外依赖
+
+## 9. 已确认的决策（来自规格说明 Clarifications）
 
 - **错误处理**：输出完整 Python 异常堆栈到 stderr，退出码非 0
 - **icns 生成**：纯 Python 实现，不依赖 iconutil

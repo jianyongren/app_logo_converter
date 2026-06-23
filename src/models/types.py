@@ -156,13 +156,22 @@ ANDROID_SPEC = PlatformSpec(
     max_size=192,
     safe_margin_ratio=0.10,
     output_sizes=[
-        OutputSize(48, "mipmap-mdpi", "ic_launcher.png", 5),
-        OutputSize(72, "mipmap-hdpi", "ic_launcher.png", 7),
-        OutputSize(96, "mipmap-xhdpi", "ic_launcher.png", 10),
-        OutputSize(144, "mipmap-xxhdpi", "ic_launcher.png", 15),
-        OutputSize(192, "mipmap-xxxhdpi", "ic_launcher.png", 20),
+        OutputSize(48, "mipmap-mdpi", "ic_launcher.webp", 5),
+        OutputSize(72, "mipmap-hdpi", "ic_launcher.webp", 7),
+        OutputSize(96, "mipmap-xhdpi", "ic_launcher.webp", 10),
+        OutputSize(144, "mipmap-xxhdpi", "ic_launcher.webp", 15),
+        OutputSize(192, "mipmap-xxxhdpi", "ic_launcher.webp", 20),
     ],
 )
+
+# Android 圆形图标输出规格（安全边距约为方形的一半，5%）
+ANDROID_ROUND_OUTPUT_SIZES = [
+    OutputSize(48, "mipmap-mdpi", "ic_launcher_round.webp", 5),
+    OutputSize(72, "mipmap-hdpi", "ic_launcher_round.webp", 7),
+    OutputSize(96, "mipmap-xhdpi", "ic_launcher_round.webp", 10),
+    OutputSize(144, "mipmap-xxhdpi", "ic_launcher_round.webp", 15),
+    OutputSize(192, "mipmap-xxxhdpi", "ic_launcher_round.webp", 20),
+]
 
 IOS_SPEC = PlatformSpec(
     platform=Platform.IOS,

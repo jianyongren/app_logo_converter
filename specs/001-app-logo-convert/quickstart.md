@@ -22,22 +22,23 @@ pip install pytest pytest-cop
 
 ## 验证场景
 
-### 场景 1：完整转换流程（P1 — User Story 1 + 2）
+### 场景 1：CLI 模式完整转换（P1 — User Story 1 + 2）
 
-验证三个公共步骤（正方形化 → 边距检测 → 裁剪）和全平台输出。
+验证三个公共步骤（正方形化 → 边距检测 → 裁剪）和全平台 CLI 输出。
 
 ```bash
 # 使用测试用 600×600 px 图片（居中 500×500 内容，四周 50px 透明）
-python -m logo_converter tests/fixtures/logo-600.png
+python -m logo_converter tests/fixtures/logo-600.png --cli
 ```
 
 **预期结果**：
 - 终端输出结果摘要，包含输出目录路径和检测到的边距值
+- Android 每个 mipmap 目录含 `ic_launcher.webp`（方形）和 `ic_launcher_round.webp`（圆形）
 - 输出目录结构如下：
   ```
   output-YYYYMMDD-HHMM/
   ├── original/logo.png
-  ├── android/（5 个 mipmap 子目录）
+  ├── android/（5 个 mipmap 子目录，每个含 2 个 webp 文件）
   ├── ios/（10 个子目录）
   └── macos/（7 个子目录 + icon.icns）
   ```
@@ -49,7 +50,7 @@ python -m logo_converter tests/fixtures/logo-600.png
 验证 500×400 px 输入的正方形化处理。
 
 ```bash
-python -m logo_converter tests/fixtures/logo-500x400.png --format json
+python -m logo_converter tests/fixtures/logo-500x400.png --cli --format json
 ```
 
 **预期结果**：
@@ -62,7 +63,7 @@ python -m logo_converter tests/fixtures/logo-500x400.png --format json
 验证 512×512 px 不透明图片的处理。
 
 ```bash
-python -m logo_converter tests/fixtures/logo-512-opaque.png
+python -m logo_converter tests/fixtures/logo-512-opaque.png --cli
 ```
 
 **预期结果**：
@@ -70,57 +71,79 @@ python -m logo_converter tests/fixtures/logo-512-opaque.png
 - 检测到边距为 0
 - 裁剪后的纯净内容尺寸仍为 512×512 px
 
-### 场景 4：指定输出目录（P3 — User Story 4）
+### 场景 4：交互式 UI 模式（P2 — User Story 5）
+
+验证默认 UI 模式启动和基本操作。
 
 ```bash
-python -m logo_converter logo.png --output /tmp/test-output
+python -m logo_converter tests/fixtures/logo-600.png
 ```
 
 **预期结果**：
-- 输出目录位于 `/tmp/test-output/output-YYYYMMDD-HHMM/`
-- 目录结构和内容与全平台输出一致
+- 弹出交互式 UI 窗口
+- 左侧方形预览、右侧圆形预览
+- 默认同步模式、绿色有效区域框固定
+- 框外图像以半透明蒙层覆盖
+- 可拖动滑块调整缩放、拖拽图像调整位置
+- 点击"导出选中平台"生成文件
 
-### 场景 5：指定平台（P3 — User Story 4）
+### 场景 5：CLI 指定输出目录和平台（P3 — User Story 4）
 
 ```bash
 # 仅 Android
-python -m logo_converter logo.png --platform android
+python -m logo_converter logo.png --cli --platform android
 
 # 多平台
-python -m logo_converter logo.png --platform ios,macos
+python -m logo_converter logo.png --cli --platform ios,macos
+
+# 指定输出目录
+python -m logo_converter logo.png --cli --output /tmp/test-output
 ```
 
 **预期结果**：
 - `--platform android`：输出目录仅含 `original/` 和 `android/`
 - `--platform ios,macos`：输出目录含 `original/`、`ios/`、`macos/`
+- `--output`：目录位于 `/tmp/test-output/output-YYYYMMDD-HHMM/`
 
-### 场景 6：JSON 格式输出（P2 — User Story 3）
+### 场景 6：CLI JSON 格式输出（P2 — User Story 3）
 
 ```bash
-python -m logo_converter logo.png --format json
+python -m logo_converter logo.png --cli --format json
 ```
 
 **预期结果**：
 - 终端输出合法的 JSON 对象
 - JSON 包含 `output_dir`、`detected_margin`、`platforms` 字段
-- `platforms` 中每个平台有完整的文件列表
 
 ### 场景 7：错误处理
 
 ```bash
-# 文件不存在
-python -m logo_converter nonexistent.png
+# CLI 模式 — 文件不存在
+python -m logo_converter nonexistent.png --cli
 
-# 不支持的格式
-python -m logo_converter logo.gif
+# CLI 模式 — 不支持的格式
+python -m logo_converter logo.gif --cli
 
-# 无效平台参数
-python -m logo_converter logo.png --platform windows
+# CLI 模式 — 无效平台参数
+python -m logo_converter logo.png --cli --platform windows
 ```
 
 **预期结果**：
 - 退出码非 0
 - 错误信息输出到 stderr（包含异常堆栈或友好提示）
+
+### 场景 8：headless 环境自动回退
+
+在无图形界面的环境（如 SSH 会话、CI 服务器）中运行：
+
+```bash
+python -m logo_converter tests/fixtures/logo-600.png
+```
+
+**预期结果**：
+- 检测到无图形环境，自动回退到 CLI 模式
+- 输出提示信息 "未检测到图形环境，自动切换到 CLI 模式"
+- 正常完成所有平台生成
 
 ## 自动化测试
 
@@ -142,8 +165,9 @@ pytest tests/test_cli.py -v
 | 测试模块 | 测试内容 | 关键断言 |
 |---------|---------|---------|
 | `test_canvas.py` | 正方形化、边距检测、裁剪 | 检测边距值正确、裁剪后尺寸正确、非正方形输入补充透明边距正确 |
-| `test_platform.py` | 平台画布创建、缩放输出 | 输出文件数量匹配规格、尺寸正确、安全边距符合比例 |
-| `test_cli.py` | 参数解析、错误处理 | 各参数组合解析正确、无效参数报错、帮助信息完整 |
+| `test_platform.py` | 平台画布创建、缩放输出、圆形蒙版、WebP 编码 | 输出文件数量匹配规格（Android 10 文件）、尺寸正确、圆形蒙版生效、WebP 格式正确 |
+| `test_cli.py` | 参数解析、`--cli` 路由、错误处理 | 各参数组合解析正确、无效参数报错、帮助信息完整 |
+| `test_ui.py` | 缩放裁剪逻辑、同步/独立切换、导出管线 | 绿色框裁剪正确、透明填充正确、模式切换状态保留/联动正确 |
 
 ## 接口契约参考
 

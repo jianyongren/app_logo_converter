@@ -69,7 +69,7 @@ SourceImage → SquareCanvas（正方形化）
 
 ---
 
-### PureContent（纯净内容图像）
+### PureContent（方形纯净内容图像）
 
 正方形画布经边距检测和裁剪后得到的最小正方形图像。
 
@@ -82,11 +82,45 @@ SourceImage → SquareCanvas（正方形化）
 **处理规则**：
 - 裁剪区域：从 `(safe_margin, safe_margin)` 到 `(size - safe_margin, size - safe_margin)`
 - 若 `safe_margin == 0`：直接返回正方形画布（不裁剪）
+- UI 模式下作为预览初始状态的基准（100% 缩放 = 此图像刚好填满绿色框）
 
 **状态转换**：
 ```
 SquareCanvas → MarginDetection → PureContent（边距检测 + 裁剪）
+                                     │
+                     ┌───────────────┴───────────────┐
+                     │                               │
+               UI 模式                          CLI 模式
+           (缩放 + 位置调整)              (直接使用或施加圆形蒙版)
+                     │                               │
+               导出时以绿色框                          └→ 方形/圆形有效内容
+               为基准裁剪
 ```
+
+### CirclePureContent（圆形纯净内容图像）
+
+CLI 模式下基于方形纯净内容施加圆形蒙版得到（圆外 Alpha = 0）。UI 模式下由用户调整后导出时以绿色圆形框裁剪生成。
+
+**处理规则**：
+- CLI：`apply_circle_mask(square_pure_content)` — 内切圆蒙版
+- UI：导出时以绿色圆形框为基准裁剪，超出裁掉、不足补透明
+
+### Scale（缩放比例）
+
+UI 模式下用户调整的核心参数。
+
+| 字段 | 类型 | 说明 |
+|------|------|------|
+| `value` | `float` | 缩放百分比（范围 50%–150%） |
+| `offset_x` | `int` | 图像水平位置偏移（px） |
+| `offset_y` | `int` | 图像垂直位置偏移（px） |
+| `sync_mode` | `bool` | 是否同步模式（True = 方形和圆形联动） |
+
+**处理规则**：
+- 100% = US1 得到的有效图像区域刚好填满绿色框
+- >100% 放大（超出绿色框部分被裁剪，预览时以半透明蒙层显示）
+- <100% 缩小（绿色框内不足部分导出时补透明色）
+- 重置恢复为 100% + 居中
 
 ---
 
@@ -115,11 +149,12 @@ SquareCanvas → MarginDetection → PureContent（边距检测 + 裁剪）
 
 **平台规格常量**：
 
-| 平台 | max_size | safe_margin_ratio | safe_margin | content_area |
-|------|----------|-------------------|-------------|-------------|
-| Android | 192 | ~10%（20px） | 20 | 152 |
-| iOS | 1024 | ~5%（51px） | 51 | 922 |
-| macOS | 1024 | ~5%（51px） | 51 | 922 |
+| 平台 | 形状 | max_size | safe_margin_ratio | safe_margin | content_area |
+|------|------|----------|-------------------|-------------|-------------|
+| Android | 方形 | 192 | ~10%（20px） | 20 | 152 |
+| Android | 圆形 | 192 | ~5%（10px） | 10 | 172 |
+| iOS | 方形 | 1024 | ~5%（51px） | 51 | 922 |
+| macOS | 方形 | 1024 | ~5%（51px） | 51 | 922 |
 
 ---
 
@@ -171,11 +206,18 @@ SquareCanvas
     ├──► MarginDetectionResult
     │       │
     │       ▼ 裁剪
-    │    PureContent
+    │    PureContent（方形纯净内容）
     │       │
-    │       ├──► Android PlatformSpec → [mipmap-mdpi, ..., mipmap-xxxhdpi]
-    │       ├──► iOS PlatformSpec     → [iphone-notification, ..., app-store]
-    │       └──► macOS PlatformSpec   → [icon_16x16, ..., icon_1024x1024 + icon.icns]
+    │       ├──► UI 模式：缩放 + 位置调整 → 导出裁剪 → 方形/圆形有效内容
+    │       │       │
+    │       │       ├──► Android 方形 PlatformSpec → [mipmap-*] ic_launcher.webp
+    │       │       ├──► Android 圆形 PlatformSpec → [mipmap-*] ic_launcher_round.webp
+    │       │       ├──► iOS PlatformSpec              → [iphone-*, ipad-*, app-store]
+    │       │       └──► macOS PlatformSpec            → [icon_*x* + icon.icns]
+    │       │
+    │       └──► CLI 模式：
+    │               ├──► 方形 → Android/iOS/macOS 方形输出
+    │               └──► apply_circle_mask() → Android 圆形输出
     │
     └──► OutputManifest（汇总结果）
 ```
