@@ -1,0 +1,19 @@
+src/ui/app.py
+  s_89c6aa645d069e::t_4e341f2444131c 324
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.9",
+  "base_commit_sha": "cdce9af81d790b42ee66f1d3cf2d4a51d48cb59d",
+  "prompts": {},
+  "sessions": {
+    "s_89c6aa645d069e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0bffc12c-e4fb-4887-a5ef-ce424d926900",
+        "model": "aigc/deepseek-v4-pro"
+      },
+      "human_author": "renjianyong <renjianyong@maetimes.com>"
+    }
+  }
+}
